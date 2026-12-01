@@ -1,0 +1,148 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/image.proto";
+
+option swift_prefix = "Musubi";
+
+// A searchable collection of series.
+message Catalog {
+  string id = 1;
+  string title = 2;
+  ImageRef icon = 3;
+  repeated Listing listings = 4;
+
+  // Whether the catalog can be searched.
+  bool searchable = 5;
+
+  // Whether the catalog has filters. When set, GetCatalogFilters returns them.
+  bool has_filters = 6;
+}
+
+// A preset catalog listing.
+message Listing {
+  string id = 1;
+  string title = 2;
+}
+
+// A group of related filters, typically displayed together under a heading.
+message FilterGroup {
+  string title = 1;
+  repeated Filter filters = 2;
+}
+
+// A filter that can be applied to a catalog listing.
+message Filter {
+  string id = 1;
+
+  // The human-readable label for the filter.
+  string label = 2;
+
+  // The type of filter. Exactly one of these must be set.
+  oneof kind {
+    FilterToggle toggle = 3;
+    FilterTriState tri_state = 4;
+    FilterText text = 5;
+    FilterSelect select = 6;
+    FilterSort sort = 7;
+    FilterChoices choices = 8;
+  }
+}
+
+// A boolean toggle filter.
+message FilterToggle {
+  bool default_value = 1;
+}
+
+// Represents a tri-state value: unset, true, or false.
+enum TriState {
+  TRI_STATE_UNSPECIFIED = 0;
+  TRI_STATE_TRUE = 1;
+  TRI_STATE_FALSE = 2;
+}
+
+// A tri-state filter, allowing true, false, or unset values.
+message FilterTriState {
+  TriState default_value = 1;
+}
+
+// A free-form text input filter.
+message FilterText {
+  string default_value = 1;
+}
+
+// A single option within a filter.
+message FilterOption {
+  string id = 1;
+  string label = 2;
+}
+
+// A filter that allows exactly one option to be chosen.
+message FilterSelect {
+  repeated FilterOption options = 1;
+  string default_option_id = 2;
+}
+
+// A filter that allows any number of options to be chosen, and optionally excluded.
+message FilterChoices {
+  repeated FilterOption options = 1;
+
+  // Whether options can be excluded as well as included.
+  bool allow_exclude = 2;
+
+  repeated string default_included_ids = 3;
+  repeated string default_excluded_ids = 4;
+}
+
+// The value for a sort filter.
+message SortValue {
+  string option_id = 1;
+  bool ascending = 2;
+}
+
+// A sort filter, specifying the order of items.
+message FilterSort {
+  repeated FilterOption options = 1;
+  SortValue default_value = 2;
+}
+
+// The value of a filter, used to represent a user's selection.
+message FilterValue {
+  string filter_id = 1;
+
+  // The value of the filter. Exactly one of these must be set.
+  oneof value {
+    bool toggle = 2;
+    TriState tri_state = 3;
+    string text = 4;
+    string select_option_id = 5;
+    ChoicesValue choices = 6;
+    SortValue sort = 7;
+  }
+}
+
+// The value of a choices filter. A series must have none of the excluded
+// options. Whether it must have every included option or just one is up to
+// the source.
+message ChoicesValue {
+  repeated string included_ids = 1;
+  repeated string excluded_ids = 2;
+}
+
+// Search criteria for browsing a catalog.
+message Search {
+  // The search query string.
+  string query = 1;
+
+  // The filters to apply to the search.
+  repeated FilterValue filters = 2;
+}
+
+// Projected view of a series within a catalog.
+message CatalogEntry {
+  string series_id = 1;
+  string title = 2;
+  ImageRef cover = 3;
+}
+

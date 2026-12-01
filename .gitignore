@@ -1,0 +1,5 @@
+.DS_Store
+minimal-server/config.yaml
+minimal-server/data/
+minimal-server/musubi-server
+coverage.out

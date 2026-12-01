@@ -1,0 +1,65 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "google/protobuf/timestamp.proto";
+import "musubi/v1/image.proto";
+
+option swift_prefix = "Musubi";
+
+// A chapter within a series, as described by its source.
+message Chapter {
+  string id = 1;
+
+  // The ID of the series this chapter belongs to.
+  string series_id = 2;
+
+  // The title of the chapter.
+  string title = 3;
+
+  // The chapter number within the series. Unset when the chapter has no number.
+  double number = 4;
+
+  // The sort key used to order chapters within the series.
+  double sort_key = 5;
+
+  // The time the chapter was published.
+  google.protobuf.Timestamp published_at = 6;
+
+  // The time the chapter was added to the server.
+  google.protobuf.Timestamp added_at = 7;
+
+  // The number of pages in the chapter. Set only when the server knows it without
+  // fetching the chapter's pages.
+  uint32 page_count = 8;
+
+  // Miscellaneous information about the chapter.
+  string caption = 9;
+
+  // URLs related to the chapter.
+  repeated string links = 10;
+}
+
+// The user's reading state for a chapter. Every chapter has one; a client that
+// has a chapter without a state treats it as unread, with no progress.
+message ChapterState {
+  // The ID of the chapter this state belongs to.
+  string chapter_id = 1;
+
+  // Whether the chapter has been read.
+  bool read = 2;
+
+  // Whether the chapter has been bookmarked.
+  bool bookmarked = 3;
+
+  // The index of the last page read in the chapter.
+  uint32 last_page_index = 4;
+
+  // The last time the chapter was read.
+  google.protobuf.Timestamp last_read_at = 5;
+}
+
+// A page within a chapter.
+message Page {
+  ImageRef image = 1;
+}

@@ -1,0 +1,18 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "google/protobuf/timestamp.proto";
+import "musubi/v1/image.proto";
+
+option swift_prefix = "Musubi";
+
+// A chapter read by the user.
+message HistoryEntry {
+  string chapter_id = 1;
+  string series_id = 2;
+  string chapter_title = 3;
+  string series_title = 4;
+  ImageRef cover = 5;
+  google.protobuf.Timestamp read_at = 6;
+}

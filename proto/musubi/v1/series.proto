@@ -1,0 +1,55 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/image.proto";
+
+option swift_prefix = "Musubi";
+
+// A series consisting of chapters, as described by its source.
+message Series {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  repeated Credit credits = 4;
+  repeated string genres = 5;
+  PublicationStatus status = 6;
+  ImageRef cover = 7;
+
+  // URLs related to the series.
+  repeated string links = 8;
+
+  // The catalog ID the series belongs to. The catalog may not be among the synced
+  // catalogs. The series still exists, but the server may not be able to load its
+  // data.
+  string catalog_id = 9;
+}
+
+// A person or entity involved in the creation of a series.
+message Credit {
+  // A role that the person or entity can have in the creation of a series.
+  enum Role {
+    ROLE_UNSPECIFIED = 0;
+    ROLE_WRITER = 1;
+    ROLE_PENCILLER = 2;
+    ROLE_INKER = 3;
+    ROLE_COLORIST = 4;
+    ROLE_LETTERER = 5;
+    ROLE_COVER = 6;
+    ROLE_EDITOR = 7;
+    ROLE_TRANSLATOR = 8;
+    ROLE_PUBLISHER = 9;
+  }
+
+  string name = 1;
+  Role role = 2;
+}
+
+// The publication status of a series.
+enum PublicationStatus {
+  PUBLICATION_STATUS_UNSPECIFIED = 0;
+  PUBLICATION_STATUS_ONGOING = 1;
+  PUBLICATION_STATUS_COMPLETED = 2;
+  PUBLICATION_STATUS_HIATUS = 3;
+  PUBLICATION_STATUS_CANCELLED = 4;
+}

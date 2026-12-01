@@ -1,0 +1,54 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/catalog.proto";
+
+option swift_prefix = "Musubi";
+
+// Service for browsing and filtering catalogs.
+service CatalogService {
+  // Retrieves the filters available for a specific catalog.
+  rpc GetCatalogFilters(GetCatalogFiltersRequest) returns (GetCatalogFiltersResponse);
+
+  // Browses the contents of a catalog. Pages may overlap, so clients should
+  // deduplicate entries by series ID.
+  rpc Browse(BrowseRequest) returns (BrowseResponse);
+}
+
+message GetCatalogFiltersRequest {
+  string catalog_id = 1;
+}
+
+message GetCatalogFiltersResponse {
+  repeated FilterGroup filter_groups = 1;
+}
+
+message BrowseRequest {
+  // The ID of the catalog to browse.
+  string catalog_id = 1;
+
+  // The browsing mode. Required.
+  oneof mode {
+    // Browse by listing ID.
+    string listing_id = 2;
+
+    // Browse by search query.
+    Search search = 3;
+  }
+
+  // Suggested number of entries to return per page. A catalog with fixed-size
+  // pages may ignore it.
+  uint32 page_size = 4;
+
+  // The token for the page of results to retrieve.
+  string page_token = 5;
+}
+
+message BrowseResponse {
+  // The catalog entries matching the browse criteria.
+  repeated CatalogEntry entries = 1;
+
+  // The token for the next page of results.
+  string next_page_token = 2;
+}

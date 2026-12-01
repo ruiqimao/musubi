@@ -1,0 +1,139 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/chapter.proto";
+import "musubi/v1/series.proto";
+
+option swift_prefix = "Musubi";
+
+// Service for reading and updating any series, including ones outside the library.
+//
+// Requests fail with NOT_FOUND for an unknown ID, and with UNAVAILABLE when the
+// series' source cannot be reached.
+service SeriesService {
+  // Retrieves a series with its chapters. The server fetches them from the source
+  // first if it has not done so before.
+  rpc GetSeries(GetSeriesRequest) returns (GetSeriesResponse);
+
+  // Retrieves a chapter.
+  rpc GetChapter(GetChapterRequest) returns (GetChapterResponse);
+
+  // Lists the pages of a chapter.
+  rpc ListPages(ListPagesRequest) returns (ListPagesResponse);
+
+  // Creates temporary, unauthenticated download URLs for chapters. Each URL serves a
+  // ZIP archive containing the chapter's serialized ListPagesResponse ("pages.pb")
+  // and raw page images ("pages/<index>").
+  rpc CreateChapterDownloads(CreateChapterDownloadsRequest) returns (CreateChapterDownloadsResponse);
+
+  // Refreshes a series from its source, and returns it with its chapters.
+  rpc RefreshSeries(RefreshSeriesRequest) returns (RefreshSeriesResponse);
+
+  // Marks all chapters in a series as read or unread, as SetChaptersRead does.
+  rpc SetSeriesRead(SetSeriesReadRequest) returns (SetSeriesReadResponse);
+
+  // Updates the reading progress for a chapter, and sets its last read time to
+  // now. Does not mark the chapter as read.
+  rpc SetChapterProgress(SetChapterProgressRequest) returns (SetChapterProgressResponse);
+
+  // Marks chapters as read or unread. Marking a chapter unread resets its reading
+  // progress. Neither changes its last read time.
+  rpc SetChaptersRead(SetChaptersReadRequest) returns (SetChaptersReadResponse);
+
+  // Marks chapters as bookmarked or unbookmarked.
+  rpc SetChaptersBookmarked(SetChaptersBookmarkedRequest) returns (SetChaptersBookmarkedResponse);
+}
+
+// A series with everything the client needs to show it.
+message SeriesDetails {
+  Series series = 1;
+  repeated Chapter chapters = 2;
+  // Chapters at the default state may be omitted.
+  repeated ChapterState chapter_states = 3;
+}
+
+message GetSeriesRequest {
+  string series_id = 1;
+}
+
+message GetSeriesResponse {
+  SeriesDetails details = 1;
+}
+
+message GetChapterRequest {
+  string chapter_id = 1;
+}
+
+message GetChapterResponse {
+  Chapter chapter = 1;
+  // Unset when the chapter is at the default state.
+  ChapterState chapter_state = 2;
+}
+
+message ListPagesRequest {
+  string chapter_id = 1;
+}
+
+message ListPagesResponse {
+  repeated Page pages = 1;
+}
+
+message CreateChapterDownloadsRequest {
+  repeated string chapter_ids = 1;
+}
+
+message CreateChapterDownloadsResponse {
+  repeated ChapterDownload downloads = 1;
+}
+
+message ChapterDownload {
+  string chapter_id = 1;
+  // Relative path to download the chapter archive from the server base URL.
+  string download_path = 2;
+}
+
+message RefreshSeriesRequest {
+  string series_id = 1;
+}
+
+message RefreshSeriesResponse {
+  SeriesDetails details = 1;
+}
+
+message SetSeriesReadRequest {
+  string series_id = 1;
+  bool read = 2;
+}
+
+message SetSeriesReadResponse {
+  // The states of every chapter in the series.
+  repeated ChapterState chapter_states = 1;
+}
+
+message SetChapterProgressRequest {
+  string chapter_id = 1;
+  uint32 page_index = 2;
+}
+
+message SetChapterProgressResponse {
+  ChapterState chapter_state = 1;
+}
+
+message SetChaptersReadRequest {
+  repeated string chapter_ids = 1;
+  bool read = 2;
+}
+
+message SetChaptersReadResponse {
+  repeated ChapterState chapter_states = 1;
+}
+
+message SetChaptersBookmarkedRequest {
+  repeated string chapter_ids = 1;
+  bool bookmarked = 2;
+}
+
+message SetChaptersBookmarkedResponse {
+  repeated ChapterState chapter_states = 1;
+}

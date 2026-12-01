@@ -1,0 +1,13 @@
+edition = "2023";
+
+package musubi.v1;
+
+option swift_prefix = "Musubi";
+
+// Reference to an image resource on the server.
+message ImageRef {
+  // The path to the image, relative to the server base URL. The path is opaque. It
+  // changes when the image changes, and only then, so clients can cache images by
+  // path.
+  string path = 1;
+}

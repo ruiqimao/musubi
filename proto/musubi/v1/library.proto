@@ -1,0 +1,39 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option swift_prefix = "Musubi";
+
+// A category that a series in the library can belong to.
+message Category {
+  string id = 1;
+  string name = 2;
+  int32 sort_order = 3;
+}
+
+// A series' membership in the library.
+message LibraryEntry {
+  // The ID of the series in the library.
+  string series_id = 1;
+
+  // The categories the series belongs to in the library.
+  repeated string category_ids = 2;
+
+  // The time the series was added to the library.
+  google.protobuf.Timestamp added_at = 3;
+}
+
+// The library's refresh job. There is always exactly one. The server may report
+// progress less often than it changes.
+message LibraryRefresh {
+  // Whether a refresh is running.
+  bool running = 1;
+
+  // The number of series processed so far in the current or last refresh.
+  uint32 processed = 2;
+
+  // The total number of series to process in the current or last refresh.
+  uint32 total = 3;
+}

@@ -1,0 +1,17 @@
+edition = "2023";
+
+package musubi.v1;
+
+option swift_prefix = "Musubi";
+
+// Service for retrieving metadata about the server.
+service MetadataService {
+  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse);
+}
+
+message GetServerInfoRequest {}
+
+message GetServerInfoResponse {
+  string implementation = 1;
+  string version = 2;
+}

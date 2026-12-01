@@ -1,0 +1,84 @@
+edition = "2023";
+
+package musubi.v1;
+
+option swift_prefix = "Musubi";
+
+// Service for managing the library.
+service LibraryService {
+  // Sets whether a series is in the library.
+  rpc SetInLibrary(SetInLibraryRequest) returns (SetInLibraryResponse);
+
+  // Sets the membership of series in a category.
+  rpc SetCategoryMembership(SetCategoryMembershipRequest) returns (SetCategoryMembershipResponse);
+
+  // Creates a category, ordered after the existing ones.
+  rpc CreateCategory(CreateCategoryRequest) returns (CreateCategoryResponse);
+
+  // Renames a category.
+  rpc RenameCategory(RenameCategoryRequest) returns (RenameCategoryResponse);
+
+  // Deletes a category. The series in it stay in the library.
+  rpc DeleteCategory(DeleteCategoryRequest) returns (DeleteCategoryResponse);
+
+  // Sets the order of the categories.
+  rpc ReorderCategories(ReorderCategoriesRequest) returns (ReorderCategoriesResponse);
+
+  // Starts refreshing the library from its sources, or joins the refresh that is
+  // already running. Its progress is synced as the LibraryRefresh resource.
+  rpc RefreshLibrary(RefreshLibraryRequest) returns (RefreshLibraryResponse);
+}
+
+message SetInLibraryRequest {
+  // The ID of the series to update.
+  string series_id = 1;
+
+  // Whether the series should be in the library.
+  bool in_library = 2;
+}
+
+message SetInLibraryResponse {}
+
+message SetCategoryMembershipRequest {
+  // The IDs of the series to update.
+  repeated string series_ids = 1;
+
+  // The ID of the category to update.
+  string category_id = 2;
+
+  // Whether the series should be in the category.
+  bool in_category = 3;
+}
+
+message SetCategoryMembershipResponse {}
+
+message CreateCategoryRequest {
+  string name = 1;
+}
+
+message CreateCategoryResponse {}
+
+message RenameCategoryRequest {
+  string category_id = 1;
+  string name = 2;
+}
+
+message RenameCategoryResponse {}
+
+message DeleteCategoryRequest {
+  string category_id = 1;
+}
+
+message DeleteCategoryResponse {}
+
+message ReorderCategoriesRequest {
+  // The category IDs in their new order. Categories left out keep their relative
+  // order, after the listed ones.
+  repeated string category_ids = 1;
+}
+
+message ReorderCategoriesResponse {}
+
+message RefreshLibraryRequest {}
+
+message RefreshLibraryResponse {}

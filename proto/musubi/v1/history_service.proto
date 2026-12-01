@@ -1,0 +1,45 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/history.proto";
+
+option swift_prefix = "Musubi";
+
+// Service for the user's reading history, including series outside the library.
+service HistoryService {
+  // Lists the chapters the user has read, most recent first.
+  rpc ListHistory(ListHistoryRequest) returns (ListHistoryResponse);
+
+  // Removes specific entries from the user's reading history.
+  rpc DeleteHistoryEntries(DeleteHistoryEntriesRequest) returns (DeleteHistoryEntriesResponse);
+
+  // Clears the user's entire reading history.
+  rpc ClearHistory(ClearHistoryRequest) returns (ClearHistoryResponse);
+}
+
+message ListHistoryRequest {
+  // The maximum number of entries to return per page.
+  uint32 page_size = 1;
+
+  // The token for the page of results to retrieve.
+  string page_token = 2;
+}
+
+message ListHistoryResponse {
+  repeated HistoryEntry entries = 1;
+
+  // The token for the next page of results.
+  string next_page_token = 2;
+}
+
+message DeleteHistoryEntriesRequest {
+  // The IDs of the chapters to remove from history.
+  repeated string chapter_ids = 1;
+}
+
+message DeleteHistoryEntriesResponse {}
+
+message ClearHistoryRequest {}
+
+message ClearHistoryResponse {}

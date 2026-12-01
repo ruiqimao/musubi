@@ -1,0 +1,13 @@
+# Never ship local config or runtime state in the build context.
+config.yaml
+data/
+*.db
+*.db-wal
+*.db-shm
+musubi-server
+coverage.out
+ARCHITECTURE.md
+
+# gen/ and internal/db/dbgen/ are compiled Go — do not ignore them.
+.git/
+.DS_Store

@@ -1,0 +1,96 @@
+edition = "2023";
+
+package musubi.v1;
+
+import "musubi/v1/catalog.proto";
+import "musubi/v1/chapter.proto";
+import "musubi/v1/library.proto";
+import "musubi/v1/series.proto";
+
+option swift_prefix = "Musubi";
+
+// Service for keeping a copy of the server's state.
+//
+// The synced state is every catalog and category, the library refresh, and every
+// series in the library along with its library entry, chapters, and chapter
+// states. Data outside the library is not included.
+//
+// A series entering the library is returned in full, including resources that
+// have not changed since the given state.
+service SyncService {
+  // Returns what changed since a state. Call it again with the new state while
+  // has_more is set.
+  rpc Sync(SyncRequest) returns (SyncResponse);
+
+  // Sends the current state when the stream opens, and again whenever it changes.
+  // A client whose state differs calls Sync. The server may repeat a state to keep
+  // the stream alive.
+  rpc Watch(WatchRequest) returns (stream WatchResponse);
+}
+
+message SyncRequest {
+  // The state to sync from. Unset to sync everything from the beginning. A state
+  // can stop being valid at any time, such as when the server restarts; the
+  // server then responds with resync.
+  string since_state = 1;
+
+  // The number of resources the client wants per page. The server chooses a
+  // limit when unset. It may return fewer, or more when changes have to arrive
+  // together, such as a series entering the library, which is returned in full.
+  // Resources always arrive after the resources they depend on, so every page
+  // can be applied on its own.
+  uint32 max_changes = 2;
+}
+
+message SyncResponse {
+  message Resync {}
+  message Page {
+    // Whether there are more changes after new_state.
+    bool has_more = 1;
+
+    // The state the client is at after applying this response.
+    string new_state = 2;
+
+    // Resources created or updated since the given state. Apply these before the
+    // removals below.
+    repeated Catalog catalogs = 3;
+    repeated Category categories = 4;
+    repeated Series series = 5;
+    repeated LibraryEntry library_entries = 6;
+    repeated Chapter chapters = 7;
+    // Unchanged chapters at the default state are omitted.
+    repeated ChapterState chapter_states = 8;
+
+    // The library refresh. Set when it changed since the given state.
+    LibraryRefresh library_refresh = 9;
+
+    // Resources removed from the synced state since the given state. A removed
+    // resource may still exist on the server, as a series is removed when it
+    // leaves the library.
+    // Removing a series also removes its library entry, chapters, and
+    // chapter states, which are not listed separately. Removing a chapter also
+    // removes its chapter state.
+    repeated string removed_catalog_ids = 10;
+    repeated string removed_category_ids = 11;
+    repeated string removed_series_ids = 12;
+    repeated string removed_chapter_ids = 13;
+  }
+
+  // Exactly one of these must be set.
+  oneof result {
+    // Set when the server can no longer compute changes since the given state. The
+    // client syncs again from the beginning, and once has_more is unset, removes
+    // every synced resource that sync did not return.
+    Resync resync = 1;
+
+    // A page of changes since the given state (empty when up to date).
+    Page page = 2;
+  }
+}
+
+message WatchRequest {}
+
+message WatchResponse {
+  // The state a client is at once Sync has no more changes for it.
+  string state = 1;
+}

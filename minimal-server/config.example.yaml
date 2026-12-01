@@ -1,0 +1,49 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  public_url: https://musubi.example.com
+
+data_dir: /data
+
+auth:
+  # Stable opaque ID for the single user. Changing this causes clients to wipe
+  # their local database and caches on next sign-in.
+  user_id: CHANGE_ME
+  username: admin
+  # Encoded argon2id hash (generate with `musubi-server init-config`).
+  password_hash: CHANGE_ME
+  # Where sign-in may send clients back to. Keep the Musubi app's URI, and add
+  # one for each other client you trust.
+  redirect_uris:
+    - musubi://auth/callback
+  # Session lifetimes, as Go durations. A device stays signed in as long as it
+  # refreshes within refresh_token_ttl.
+  refresh_token_ttl: 720h
+  access_token_ttl: 1h
+
+refresh:
+  # How often to refresh library metadata in the background. Set to 0s to
+  # disable scheduled refreshes (manual-only via RefreshLibrary).
+  interval: 24h
+
+sync:
+  # Maximum number of sync tombstones kept before oldest removals are trimmed.
+  max_tombstones: 10000
+  # Keepalive interval for SyncService.Watch streams.
+  watch_heartbeat: 15s
+
+downloads:
+  # Lifetime of chapter download tokens and their cached ZIP archives.
+  ttl: 24h
+  # Maximum time allowed to fetch pages and assemble a chapter ZIP.
+  build_timeout: 10m
+
+sources:
+  # Keep each source's id stable once configured; local ID mappings and library
+  # state are keyed by it. Every library from each source is exposed.
+  - id: komga
+    kind: komga
+    base_url: http://komga:25600
+    api_key: CHANGE_ME
+    max_concurrency: 8
+    response_header_timeout: 30s
