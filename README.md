@@ -9,7 +9,7 @@ This repository contains the public API specification and a minimal reference se
 
 ## iOS App
 
-Musubi for iPhone and iPad is coming soon to the App Store, with a public TestFlight beta first. It connects to a Musubi server such as `minimal-server`, syncs your library and reading progress, and downloads chapters for offline reading. It doesn't include or link to any content. See the [privacy policy](PRIVACY.md).
+Musubi for iPhone and iPad is coming soon to the App Store. In the meantime, you can [join the public TestFlight beta](https://testflight.apple.com/join/1FnX9CWG). It connects to a Musubi server such as `minimal-server`, syncs your library and reading progress, and downloads chapters for offline reading. It doesn't include or link to any content. See the [privacy policy](PRIVACY.md).
 
 ## API Stability
 
