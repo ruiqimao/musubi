@@ -1,8 +1,10 @@
-# Musubi
+<p align="center"><img src="docs/images/icon.png" width="120" alt="Musubi app icon"></p>
 
-Musubi is a protocol and server ecosystem for syncing and reading manga libraries across devices.
+<h1 align="center">Musubi</h1>
 
-This repository contains the public API specification and a minimal reference server:
+Musubi is an iOS reader for the manga and comic library you host yourself. It's built on an open sync protocol and a reference server that keep your library, reading progress, and history in sync across devices.
+
+This repository contains the protocol and the server:
 
 - [`proto/`](proto/) — The `musubi.v1` Protobuf/Connect API definitions and [protocol documentation](proto/README.md) (transport, OAuth 2.0 + PKCE authentication, incremental sync, images, and chapter download archives).
 - [`minimal-server/`](minimal-server/) — A single-user, YAML-configured Go reference server backed by SQLite and [Komga](https://komga.org/) sources. See [`minimal-server/README.md`](minimal-server/README.md) to get started.
@@ -10,6 +12,13 @@ This repository contains the public API specification and a minimal reference se
 ## iOS App
 
 Musubi for iPhone and iPad is coming soon to the App Store. In the meantime, you can [join the public TestFlight beta](https://testflight.apple.com/join/1FnX9CWG). It connects to a Musubi server such as `minimal-server`, syncs your library and reading progress, and downloads chapters for offline reading. It doesn't include or link to any content. See the [privacy policy](PRIVACY.md).
+
+<p align="center">
+  <img src="docs/images/ios-library.jpg" width="180" alt="Library">
+  <img src="docs/images/ios-series.jpg" width="180" alt="Series details">
+  <img src="docs/images/ios-reader.jpg" width="180" alt="Reader">
+  <img src="docs/images/ios-history.jpg" width="180" alt="Reading history">
+</p>
 
 ## API Stability
 
