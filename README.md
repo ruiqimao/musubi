@@ -2,6 +2,8 @@
 
 <h1 align="center">Musubi</h1>
 
+<p align="center"><a href="https://testflight.apple.com/join/1FnX9CWG"><img src="https://img.shields.io/badge/TestFlight-Join_the_iOS_beta-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Join the iOS beta on TestFlight"></a></p>
+
 Musubi is an iOS reader for the manga and comic library you host yourself. It's built on an open sync protocol and a reference server that keep your library, reading progress, and history in sync across devices.
 
 This repository contains the protocol and the server:
