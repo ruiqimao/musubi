@@ -33,3 +33,7 @@ This repository is published as a one-way mirror for reference and issue trackin
 ## License
 
 [MIT](LICENSE)
+
+## Acknowledgements
+
+- **[izzie](https://izziecao.com)**: For early bug squashing and the app icon
